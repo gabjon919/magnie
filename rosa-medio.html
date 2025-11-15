@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sociedade Rosa Negra - Médio - Magnie</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="header-top">
+        <div id="user-area"></div>
+      </div>
+      
+      <div class="header-title">
+        <h1>MAGNIE</h1>
+      </div>
+      
+      <nav>
+        <a href="index.html" class="btn btn-ghost">Início</a>
+        <a href="enigmas.html" class="btn btn-ghost">Enigmas</a>
+        <a href="ranking.html" class="btn btn-ghost">Ranking</a>
+        <a href="sobre.html" class="btn btn-ghost">Sobre</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div style="text-align: left; max-width: 800px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+          <h2 class="hero-title" style="margin: 0;">🌹 Sociedade Rosa Negra</h2>
+          <span class="btn btn-outline" style="cursor: default;">Nível: Médio</span>
+        </div>
+        <div style="background: rgba(56, 43, 63, 0.3); padding: 1rem; border-radius: 0.5rem; margin-bottom: 2rem;">
+          <p style="color: var(--color-primary); margin: 0;">Pontos: <span id="pontos">0</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section style="max-width: 800px; margin: 0 auto;">
+      <div class="card" style="padding: 2.5rem; margin-bottom: 2rem;">
+        <h3 class="card-title" style="margin-bottom: 1.5rem;">O Salão dos Membros</h3>
+        <p class="card-text" style="line-height: 1.8; margin-bottom: 2rem;">
+          No salão secreto da sociedade, você encontra um desafio inscrito em pétalas de rosa:
+        </p>
+        <div style="background: rgba(12, 8, 13, 0.8); padding: 2rem; border-radius: 0.5rem; border: 1px solid var(--border-color); margin-bottom: 2rem;">
+          <p style="color: var(--color-primary); font-family: var(--font-cinzel); text-align: center; font-size: 1.2rem; line-height: 2;">
+            "Tenho chaves mas não abro portas.<br>
+            Tenho espaço mas não há quartos.<br>
+            Você pode entrar mas não pode sair.<br>
+            O que sou?"
+          </p>
+          <p style="color: var(--color-secondary); text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
+            Dica: Você provavelmente está usando um agora...
+          </p>
+        </div>
+        
+        <div class="form-group">
+          <label for="resposta" class="form-label">Sua Resposta:</label>
+          <input 
+            type="text" 
+            id="resposta" 
+            class="form-input" 
+            placeholder="Digite sua resposta aqui..."
+          />
+        </div>
+
+        <button onclick="verificarResposta()" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+          Verificar Resposta
+        </button>
+
+        <div id="feedback" style="margin-top: 1.5rem; display: none;"></div>
+      </div>
+
+      <div style="text-align: center; margin-top: 2rem;">
+        <a href="enigmas.html" class="btn btn-outline">← Voltar aos Enigmas</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <p>© 2025 MAGNIE - Todos os direitos reservados</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script src="enigmas-api.js"></script>
+  <script>
+    requireAuth();
+
+    const respostaCorreta = "teclado";
+    const alternativas = ["teclado", "um teclado", "o teclado", "keyboard"];
+    const pontosEnigma = 20;
+
+    function normalizarTexto(texto) {
+      return texto.toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function verificarResposta() {
+      const resposta = document.getElementById('resposta').value;
+      const feedback = document.getElementById('feedback');
+      const respostaNormalizada = normalizarTexto(resposta);
+      
+      if (alternativas.includes(respostaNormalizada)) {
+        feedback.innerHTML = `
+          <div style="background: rgba(74, 222, 128, 0.1); border: 1px solid #4ade80; border-radius: 0.5rem; padding: 1.5rem;">
+            <h4 style="color: #4ade80; font-family: var(--font-cinzel); margin-bottom: 0.5rem;">✓ Perfeito!</h4>
+            <p style="color: var(--color-secondary);">Excelente raciocínio! A resposta é "teclado". As rosas negras brilham em aprovação.</p>
+          </div>
+        `;
+        salvarProgresso(true);
+      } else {
+        feedback.innerHTML = `
+          <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; border-radius: 0.5rem; padding: 1.5rem;">
+            <h4 style="color: #ef4444; font-family: var(--font-cinzel); margin-bottom: 0.5rem;">✗ Incorreto</h4>
+            <p style="color: var(--color-secondary);">Ainda não... Olhe para a dica novamente!</p>
+          </div>
+        `;
+      }
+      feedback.style.display = 'block';
+    }
+
+    async function salvarProgresso(acertou) {
+      if (!acertou) return;
+      
+      const progresso = JSON.parse(localStorage.getItem('magnie_progresso') || '{}');
+      const enigmaId = 'rosa-medio';
+      
+      if (!progresso[enigmaId]) {
+        progresso[enigmaId] = {
+          concluido: true,
+          pontos: pontosEnigma,
+          data: new Date().toISOString()
+        };
+        localStorage.setItem('magnie_progresso', JSON.stringify(progresso));
+        atualizarPontos();
+        Toast.success('Enigma Completo!', `Você ganhou ${pontosEnigma} pontos!`);
+        await salvarPontuacaoServidor(enigmaId, pontosEnigma);
+      }
+    }
+
+    function atualizarPontos() {
+      const progresso = JSON.parse(localStorage.getItem('magnie_progresso') || '{}');
+      const totalPontos = Object.values(progresso).reduce((sum, item) => sum + (item.pontos || 0), 0);
+      document.getElementById('pontos').textContent = totalPontos;
+    }
+
+    atualizarPontos();
+  </script>
+</body>
+</html>
